@@ -26,8 +26,8 @@ jobs:
           image="PulseGuard-AI-$(uname -m).dmg"
           curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.0.0/$image" -o "$image"
           case "$(uname -m)" in
-            arm64) digest=9b30cf68ce54eb8317a18da12532b02415c14a00d9c4b4958b4c42ca6236fd52 ;;
-            x86_64) digest=de86413dd048b4808fc95bf22f56978be536c3ba52f5ce47782381cf87d25f63 ;;
+            arm64) digest=b95c9c9cdcd1c11b19917e6fa489a0747f6480090b0d0ad7279638cc2d063953 ;;
+            x86_64) digest=0bce3024ab5a0ec7af84be622cfc23f8803d06cc26291908e3ed5c628843c81a ;;
           esac
           echo "$digest  $image" | shasum -a 256 -c -
           hdiutil attach "$image" -readonly -nobrowse -mountpoint "$RUNNER_TEMP/mounted"
@@ -51,6 +51,7 @@ jobs:
               root.update()
               buttons = {b['text']: b for b in root.winfo_children() if isinstance(b, tk.Button)}
               assert root.winfo_viewable()
+              assert (launcher.HOME / "shortcut.txt").read_text() == "Ctrl+Shift+Space"
               assert set(buttons) == {'Open dashboard', 'Stop and exit'}
               for b in buttons.values():
                   assert b.winfo_ismapped() and b.winfo_y()+b.winfo_height() <= root.winfo_height()
@@ -94,6 +95,15 @@ jobs:
           with sync_playwright() as p:
               browser = p.chromium.launch(channel='chrome')
               page = browser.new_page(viewport={'width':1440,'height':960})
+              page.add_init_script("""window.SpeechRecognition = class {
+                start() {
+                  const row = [{transcript:"Pulse AI, perform Smart Optimize."}];
+                  row.isFinal = true;
+                  this.onresult({results:[row]});
+                  this.onend();
+                }
+                abort() {}
+              }""")
               errors = []
               page.on('pageerror', lambda e: errors.append(str(e)))
               for path in ['/', '/apps', '/hub']:
@@ -106,6 +116,11 @@ jobs:
                   assert 'Device Hub' in body and 'App tools' in body
                   if path == '/':
                       assert re.search(r'\d\s*%', body)
+                      page.get_by_role("button", name="Toggle Pulse AI").click()
+                      page.get_by_role("button", name="Speak").click()
+                      page.get_by_text("Smart Optimize completed.", exact=False).first.wait_for(timeout=90000)
+                      page.get_by_text("No apps closed.", exact=False).first.wait_for()
+                      page.get_by_role("button", name="Close Pulse AI").click()
                   print(path, 'rendered', len(body), 'characters')
               assert not errors, errors
               browser.close()
