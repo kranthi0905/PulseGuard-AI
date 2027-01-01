@@ -1,5 +1,5 @@
 {
-  "name": "PulseGuard AI · Device Check",
+  "name": "PulseGuard AI · Dashboard",
   "short_name": "PulseGuard",
   "start_url": "./check.html",
   "scope": "./",

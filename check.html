@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09131d">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>Device check · PulseGuard AI</title>
+<title>Dashboard · PulseGuard AI</title>
 <style>
 *{box-sizing:border-box}
 body{background:#09131d;color:#edf7ff;margin:0;font:16px/1.6 system-ui,sans-serif}
@@ -26,13 +26,32 @@ summary{cursor:pointer;color:#eef8ff}details p{margin:12px 0 0}
 #bars{height:64px;display:flex;align-items:end;gap:5px;border-bottom:1px solid #476072;margin:14px 0}
 #bars i{background:#64dfc7;border-radius:4px 4px 0 0;flex:0 1 28px}
 progress{width:100%;accent-color:#83efd3}footer{font-size:14px;margin-top:20px}
+[hidden]{display:none!important}
+body{display:grid;grid-template-columns:230px minmax(0,1fr)}
+aside{padding:24px 14px;background:#0d1b29;border-right:1px solid #263b50;min-height:100vh}
+nav{display:grid;gap:4px;position:sticky;top:16px}
+nav a{padding:11px 14px;color:#c0d4e5;font-size:15px;border-radius:9px}
+nav a:hover,nav a[aria-current]{color:#89efd8;background:#163746}
+main{max-width:1250px;width:100%;margin:0 auto}
+header{margin-bottom:22px}h1{font-size:38px}
+#desktop{margin:16px 0;background:#112938;border-left:4px solid #83efd3;padding:16px;border-radius:12px}
+#desktop p{margin:8px 0 0;font-size:14px}
+#desktop a:first-child{font-weight:bold}
+section{grid-template-columns:repeat(2,minmax(0,1fr))}
+select,input{font:inherit;max-width:100%;background:#09131d;color:white;padding:8px;border:1px solid #39556c;border-radius:8px}
+#timeline{white-space:pre-line;max-height:280px;overflow:auto;font-variant-numeric:tabular-nums}
+@media(max-width:940px){body{display:block}aside{min-height:0;padding:8px}nav{display:flex;overflow:auto;white-space:nowrap}main{padding-top:14px}article{padding:16px}}
+@media(max-width:680px){section{grid-template-columns:1fr}header a{font-size:17px}h1{font-size:30px}}
 </style>
 </head>
-<body><main>
+<body><aside><nav id="menu" aria-label="Sections"></nav></aside><main>
 <header><a href="./"><img src="icon-192.png" width="36" height="36" alt="">PulseGuard AI</a><button id="install" hidden>Install app</button></header>
-<div class="row"><div><small>WEB EDITION · THIS DEVICE</small><h1>Device check</h1></div><button id="save">Save report ↓</button></div>
-<p>Live browser readings. Full CPU load, system RAM, temperatures and running apps require a native monitor.</p>
+<div class="row"><div><small>THIS DEVICE · BROWSER</small><h1 id="title">Dashboard</h1></div><button id="save">Save report ↓</button></div>
+<div id="desktop"><div class="row"><a href="pulseguard-ai://dashboard">Open full Windows dashboard ↗</a><a href="https://github.com/kranthi0905/PulseGuard-AI/releases/latest/download/PulseGuard-AI-Setup-1.1.exe">Download Windows 1.1 ↓</a></div>
+<p id="native"></p><p>Install 1.1 once on each Windows PC to enable the link. With an older version, open PulseGuard AI from Start and choose Open dashboard.</p></div>
 <section>
+<article data-pages="dashboard apps hub monitoring"><h2>Device overview</h2><strong id="threads"></strong><p id="memory"></p><p id="screenInfo"></p><p>Browser estimates exclude live system load.</p></article>
+<article data-pages="dashboard hub ai-insights diagnostics"><h2>Meeting readiness</h2><strong id="ready">Checking…</strong><p id="why"></p><p>Checks site reachability, recent delays and battery when available. Camera and microphone are untested.</p></article>
 <article><h2>Connection</h2><strong id="latency" aria-live="polite">Checking…</strong>
 <p id="link">Testing access to this site.</p><div id="bars" aria-hidden="true"></div>
 <p id="history">Collecting readings…</p><button id="test">Check again</button></article>
@@ -43,17 +62,71 @@ progress{width:100%;accent-color:#83efd3}footer{font-size:14px;margin-top:20px}
 <article><h2>Browser performance</h2><strong id="speed">Ready</strong><p id="cores"></p>
 <p>Run five calculation trials in a background worker. Lower times are faster. Compare results in the same browser.</p>
 <button id="run">Run benchmark</button><p id="result" role="status"></p></article>
+<article data-pages="analytics monitoring care dashboard"><h2>Connection timeline</h2><strong id="success">Waiting…</strong><p id="timeline"></p></article>
+<article data-pages="analytics lab"><h2>Benchmark comparison</h2><strong id="change">Run twice</strong><p>Compare the latest two trials in this session. Try closing unused tabs between runs.</p></article>
+<article data-pages="apps diagnostics ai-insights care"><h2>Troubleshooting wizard</h2><label>What’s happening? <select id="issue"><option>Slow internet</option><option>Fast battery drain</option><option>Slow browser</option><option>Storage pressure</option></select></label><p id="answer" role="status"></p><button id="diagnose">Check now</button></article>
+<article data-pages="modes settings"><h2>Browser monitoring</h2><label>Network checks <select id="interval"><option value="30">Balanced · 30 seconds</option><option value="120">Data saver · 2 minutes</option><option value="0">Manual only</option></select></label><p>Applies while this tab is visible. Device power settings stay unchanged.</p></article>
+<article data-pages="lab apps"><h2>Memory simulator</h2><label>Installed RAM (GB) <input id="total" type="number" min="1"></label><br><label>Used RAM (GB) <input id="used" type="number" min="0"></label><br><label>Extra workload (GB) <input id="extra" type="number" min="0"></label><strong id="forecast">Enter three values</strong><p>Manual scenario using your numbers.</p></article>
 </section>
 <details open><summary>Install or use offline</summary>
 <p id="offline">Checking offline support…</p>
 <p>On iPhone or iPad, use Safari’s Share menu and choose Add to Home Screen. On Android or desktop, choose Install or Add to Home Screen if your browser offers it. You can also bookmark this page.</p>
 </details>
-<footer>Connection checks contact this site every 30 seconds while visible. Results stay in this tab unless you save a report. <a href="./#install">Windows desktop edition ↗</a></footer>
+<footer>Change the connection check frequency in Settings. Results stay in this tab unless you save a report. <a href="./#install">Windows desktop edition ↗</a></footer>
 </main>
 <script>
 const el=id=>document.getElementById(id);
 const write=(id,text)=>{el(id).textContent=text};
 const readings=[];
+const pages={
+ dashboard:["Dashboard","Live CPU, RAM, disk, temperatures and processes require the desktop monitor."],
+ apps:["App tools","Use Windows for process trees, app budgets, compatibility and launch predictions."],
+ hub:["Device Hub","Use Windows for USB events, Wi-Fi signal, boot times and hardware health."],
+ care:["System Care","Startup management, disk cleanup and battery wear require Windows."],
+ modes:["Performance Modes","System power plans require Windows."],
+ monitoring:["Monitoring","Windows adds system-wide monitoring and per-process readings."],
+ analytics:["Analytics","The Windows dashboard keeps system history across sessions."],
+ "ai-insights":["AI Insights","Model predictions and root cause analysis run on Windows. Browser checks use simple rules."],
+ settings:["Settings","Manage desktop alerts and system preferences in Windows."],
+ lab:["Intelligence Lab","Use Windows for historical simulations and model accuracy."],
+ diagnostics:["Diagnostics","Use Windows for crash logs and hardware diagnostics."]
+};
+const cards=document.querySelectorAll("article");
+["dashboard hub monitoring analytics diagnostics","dashboard care hub monitoring diagnostics","dashboard care monitoring diagnostics","dashboard lab apps analytics diagnostics"].forEach((list,i)=>cards[i+2].dataset.pages=list);
+for(const [key,[label]] of Object.entries(pages)){
+ const a=document.createElement("a");a.href="#"+key;a.textContent=label;el("menu").append(a);
+}
+function route(){
+ const hash=location.hash.slice(1),key=Object.hasOwn(pages,hash)?hash:"dashboard";
+ write("title",pages[key][0]);write("native",pages[key][1]);
+ document.title=pages[key][0]+" · PulseGuard AI";
+ for(const a of el("menu").children){
+   if(a.hash==="#"+key){a.setAttribute("aria-current","page");a.scrollIntoView({block:"nearest",inline:"nearest"})}
+   else a.removeAttribute("aria-current");
+ }
+ for(const card of cards)card.hidden=!card.dataset.pages.split(" ").includes(key);
+ document.querySelector("details").hidden=key!=="settings";
+ window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);route();
+write("threads",navigator.hardwareConcurrency?navigator.hardwareConcurrency+" logical processors":"Processor count unavailable");
+write("memory",navigator.deviceMemory?"Approximate RAM class · "+navigator.deviceMemory+" GB (may be capped)":"Browser does not report RAM capacity.");
+write("screenInfo","Screen · "+screen.width+" × "+screen.height+" CSS pixels");
+for(const id of ["total","used","extra"])el(id).oninput=()=>{
+ const [t,u,x]=["total","used","extra"].map(k=>el(k).valueAsNumber);
+ write("forecast",t>0&&u>=0&&u<=t&&x>=0?Math.round(100*(u+x)/t)+"% demand · "+Math.abs(t-u-x).toFixed(2)+" GB "+(t>=u+x?"free":"over capacity"):"Enter valid values");
+};
+let previous,low=false,interval;
+const log=[];
+function advise(){
+ const last=readings.at(-1),recent=readings.slice(-5);
+ const msg=last===undefined?"Waiting for a check":last===null?"Site unreachable":recent.includes(null)?"Recent connection failure":last>300?"Slow site response":"Site reachable";
+ write("ready",low?"Connect power":msg);
+ write("why",msg+" · Battery "+el("level").textContent+" · "+el("latency").textContent);
+ write("answer",[msg+" · "+el("latency").textContent+". Compare another site and try closer to your router.",el("level").textContent+" · "+el("advice").textContent+" Check battery usage by app in device settings.","Benchmark · "+el("speed").textContent+". Close unused tabs and compare a second run in Analytics.",el("disk").textContent+" for this site. Check free disk space in system settings."][el("issue").selectedIndex]);
+}
+el("issue").onchange=advise;
+el("diagnose").onclick=async()=>{await Promise.all([check(),storage()]);advise()};
 let checking=false;
 async function check(){
   if(checking||document.hidden)return;
@@ -66,8 +139,11 @@ async function check(){
     if(r.ok&&(await r.json()).short_name==="PulseGuard")ms=Math.round(performance.now()-start);
   }catch{}finally{clearTimeout(timer);checking=false;el("test").disabled=false}
   readings.push(ms);if(readings.length>20)readings.shift();
+  log.unshift(new Date().toLocaleTimeString()+"   ·   "+(ms===null?"Failed":ms+" ms"));log.length=Math.min(20,log.length);
+  write("timeline",log.join("\n"));
   const good=readings.filter(Number.isFinite),max=Math.max(1,...good);
   write("latency",ms===null?"Unreachable":ms+" ms");
+  write("success",Math.round(good.length/readings.length*100)+"% reached");advise();
   write("link",ms===null?"Could not reach this site. Check your connection and try again.":"Round trip to this site, including the response. Each bar represents a check.");
   const bars=el("bars");bars.textContent="";
   for(const n of readings){
@@ -78,16 +154,23 @@ async function check(){
   write("history",good.length+" of "+readings.length+" reached the site"+(good.length?" · "+Math.round(good.reduce((a,b)=>a+b,0)/good.length)+" ms average":""));
 }
 el("test").onclick=check;
-for(const event of ["online","offline","pageshow"])window.addEventListener(event,check);
-document.addEventListener("visibilitychange",check);setInterval(check,30000);
+for(const event of ["online","offline","pageshow"])window.addEventListener(event,()=>{if(Number(el("interval").value))check()});
+function schedule(){
+ clearInterval(interval);
+ const seconds=Number(el("interval").value);
+ if(seconds)interval=setInterval(check,seconds*1000);
+}
+el("interval").onchange=schedule;schedule();
 async function battery(){
   try{
     const b=await navigator.getBattery();
     function update(){
       const percent=Math.round(b.level*100);
+      low=!b.charging&&percent<=20;
       write("level",percent+"%");el("charge").hidden=false;el("charge").value=percent;
       write("power",b.charging?"Charging or fully charged":"On battery");
       write("advice",!b.charging&&percent<=20?"Connect power soon.":"Battery level is reported by your browser and may be approximate.");
+      advise();
     }
     update();b.addEventListener("levelchange",update);b.addEventListener("chargingchange",update);
   }catch{write("level","Unavailable");write("power","Your browser does not share battery status. Check your device’s battery settings.")}
@@ -111,7 +194,7 @@ el("run").onclick=()=>{
     el("run").disabled=true;write("speed","Testing…");
     const source="let sum=0,t=[];for(let j=0;j<6;j++){let start=performance.now();for(let i=0;i<2000000;i++)sum+=Math.sqrt(i+j);if(j)t.push(performance.now()-start)}postMessage([t.sort((a,b)=>a-b)[2],sum])";
     url=URL.createObjectURL(new Blob([source],{type:"text/javascript"}));worker=new Worker(url);
-    worker.onmessage=e=>{done();write("speed",e.data[0]?e.data[0].toFixed(2)+" ms":"Below timer precision");write("result","Median time for two million square roots.")};
+    worker.onmessage=e=>{done();const n=e.data[0];write("speed",n?n.toFixed(2)+" ms":"Below timer precision");write("result","Median time for two million square roots.");if(previous&&n)write("change",previous.toFixed(2)+" → "+n.toFixed(2)+" ms");previous=n;advise()};
     worker.onerror=fail;timer=setTimeout(fail,15000);
   }catch{fail()}
 };
@@ -132,5 +215,5 @@ async function offline(){
     write("offline","Ready for offline use. Network checks still require a connection.");
   }catch{write("offline","Offline setup unavailable. Keep this link for online use.")}
 }
-battery();storage();offline();
+Promise.all([battery(),storage()]).then(advise);offline();
 </script></body></html>

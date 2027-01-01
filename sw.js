@@ -1,4 +1,4 @@
-const cacheName="pulseguard-web-1";
+const cacheName="pulseguard-web-2";
 const files=["./","./index.html","./check.html","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{
