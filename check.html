@@ -42,13 +42,21 @@ select,input{font:inherit;max-width:100%;background:#09131d;color:white;padding:
 #timeline{white-space:pre-line;max-height:280px;overflow:auto;font-variant-numeric:tabular-nums}
 @media(max-width:940px){body{display:block}aside{min-height:0;padding:8px}nav{display:flex;overflow:auto;white-space:nowrap}main{padding-top:14px}article{padding:16px}}
 @media(max-width:680px){section{grid-template-columns:1fr}header a{font-size:17px}h1{font-size:30px}}
+#pulseBox{margin:12px 0;padding:14px;background:#102030;border-radius:16px}
+#pulseBox input{flex:1;min-width:140px}
+#pulseBox p{margin:8px 0 0}
+#pulseAnswer{color:#89efd8}
 </style>
 </head>
 <body><aside><nav id="menu" aria-label="Sections"></nav></aside><main>
-<header><a href="./"><img src="icon-192.png" width="36" height="36" alt="">PulseGuard AI</a><button id="install" hidden>Install app</button></header>
+<header><a href="./"><img src="icon-192.png" width="36" height="36" alt="">PulseGuard AI</a><button id="pulseOpen" aria-controls="pulseBox" aria-expanded="false">✧ Pulse AI</button><button id="install" hidden>Install app</button></header>
+<div id="pulseBox" hidden>
+<form class="row" id="pulseForm"><input required maxlength="500" aria-label="Ask Pulse AI" placeholder="Check my connection or battery…"><button id="pulseSpeak" type="button">🎙 Speak</button><button>Send</button></form>
+<p id="pulseAnswer" role="status">Try “check my connection”, “show my battery” or “run benchmark”.</p>
+<p>Voice runs browser commands automatically. Your browser may send audio to its speech service. System changes and global shortcuts require the desktop app.</p></div>
 <div class="row"><div><small>THIS DEVICE · BROWSER</small><h1 id="title">Dashboard</h1></div><button id="save">Save report ↓</button></div>
-<div id="desktop"><div class="row"><a href="pulseguard-ai://dashboard">Open full Windows dashboard ↗</a><a href="https://github.com/kranthi0905/PulseGuard-AI/releases/latest/download/PulseGuard-AI-Setup-1.1.exe">Download Windows 1.1 ↓</a></div>
-<p id="native"></p><p><a href="./#mac">Download for Mac · Apple Silicon or Intel ↓</a></p><p>On Mac, launch PulseGuard AI from Applications. On Windows, install 1.1 once to enable the dashboard link.</p></div>
+<div id="desktop"><div class="row"><a href="pulseguard-ai://dashboard">Open full Windows dashboard ↗</a><a href="https://github.com/kranthi0905/PulseGuard-AI/releases/latest/download/PulseGuard-AI-Setup-1.2.exe">Download Windows 1.2 ↓</a></div>
+<p id="native"></p><p><a href="./#mac">Download for Mac · Apple Silicon or Intel ↓</a></p><p>With the desktop monitor running, press Ctrl + Shift + Space for Pulse AI. Change the shortcut in the launcher.</p></div>
 <section>
 <article data-pages="dashboard apps hub monitoring"><h2>Device overview</h2><strong id="threads"></strong><p id="memory"></p><p id="screenInfo"></p><p>Browser estimates exclude live system load.</p></article>
 <article data-pages="dashboard hub ai-insights diagnostics"><h2>Meeting readiness</h2><strong id="ready">Checking…</strong><p id="why"></p><p>Checks site reachability, recent delays and battery when available. Camera and microphone are untested.</p></article>
@@ -216,4 +224,40 @@ async function offline(){
   }catch{write("offline","Offline setup unavailable. Keep this link for online use.")}
 }
 Promise.all([battery(),storage()]).then(advise);offline();
+const query=el("pulseForm").querySelector("input"),say=text=>write("pulseAnswer",text);
+el("pulseOpen").onclick=()=>{
+ el("pulseBox").hidden=!el("pulseBox").hidden;
+ el("pulseOpen").setAttribute("aria-expanded",String(!el("pulseBox").hidden));
+ if(el("pulseBox").hidden)mic?.abort();else query.focus();
+};
+el("pulseForm").onsubmit=async event=>{
+ event.preventDefault();
+ const q=query.value.toLowerCase();
+ if(/optimi|gaming|streaming|mode|process|cpu|ram\b/.test(q))return say("Use Pulse AI in the desktop app for this request. No system changes made.");
+ if(/battery|charg/.test(q))return say(el("level").textContent+" · "+el("power").textContent);
+ if(/storage|disk/.test(q)){await storage();return say(el("disk").textContent+" for this website.");}
+ if(/internet|connection|network|latency|meeting/.test(q)){
+   if(checking)return say("A connection check is already running.");
+   say("Checking…");await check();return say(el("why").textContent);
+ }
+ if(/^(please )?(run|start) (a |the )?(browser )?benchmark[.!]?$/.test(q.trim())){
+   location.hash="lab";el("run").click();return say("See the browser performance panel for the result.");
+ }
+ say("I can check battery, connection, meeting readiness and site storage, or run a benchmark.");
+};
+let mic;
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+el("pulseSpeak").hidden=!Speech;
+el("pulseSpeak").onclick=()=>{
+ if(mic){mic.abort();return;}
+ const voice=mic=new Speech();
+ voice.interimResults=true;
+ voice.onresult=e=>{
+  query.value=e.results[0][0].transcript;
+  if(e.results[0].isFinal&&!el("pulseBox").hidden)el("pulseForm").requestSubmit();
+ };
+ voice.onerror=()=>say("Voice input stopped. Type a request or retry.");
+ voice.onend=()=>{mic=null;write("pulseSpeak","🎙 Speak");};
+ try{voice.start();write("pulseSpeak","Cancel");}catch{voice.onend();say("Use text input in this browser.");}
+};
 </script></body></html>
