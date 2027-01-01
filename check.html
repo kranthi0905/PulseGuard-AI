@@ -48,7 +48,7 @@ select,input{font:inherit;max-width:100%;background:#09131d;color:white;padding:
 <header><a href="./"><img src="icon-192.png" width="36" height="36" alt="">PulseGuard AI</a><button id="install" hidden>Install app</button></header>
 <div class="row"><div><small>THIS DEVICE · BROWSER</small><h1 id="title">Dashboard</h1></div><button id="save">Save report ↓</button></div>
 <div id="desktop"><div class="row"><a href="pulseguard-ai://dashboard">Open full Windows dashboard ↗</a><a href="https://github.com/kranthi0905/PulseGuard-AI/releases/latest/download/PulseGuard-AI-Setup-1.1.exe">Download Windows 1.1 ↓</a></div>
-<p id="native"></p><p>Install 1.1 once on each Windows PC to enable the link. With an older version, open PulseGuard AI from Start and choose Open dashboard.</p></div>
+<p id="native"></p><p><a href="./#mac">Download for Mac · Apple Silicon or Intel ↓</a></p><p>On Mac, launch PulseGuard AI from Applications. On Windows, install 1.1 once to enable the dashboard link.</p></div>
 <section>
 <article data-pages="dashboard apps hub monitoring"><h2>Device overview</h2><strong id="threads"></strong><p id="memory"></p><p id="screenInfo"></p><p>Browser estimates exclude live system load.</p></article>
 <article data-pages="dashboard hub ai-insights diagnostics"><h2>Meeting readiness</h2><strong id="ready">Checking…</strong><p id="why"></p><p>Checks site reachability, recent delays and battery when available. Camera and microphone are untested.</p></article>
@@ -72,7 +72,7 @@ select,input{font:inherit;max-width:100%;background:#09131d;color:white;padding:
 <p id="offline">Checking offline support…</p>
 <p>On iPhone or iPad, use Safari’s Share menu and choose Add to Home Screen. On Android or desktop, choose Install or Add to Home Screen if your browser offers it. You can also bookmark this page.</p>
 </details>
-<footer>Change the connection check frequency in Settings. Results stay in this tab unless you save a report. <a href="./#install">Windows desktop edition ↗</a></footer>
+<footer>Change the connection check frequency in Settings. Results stay in this tab unless you save a report. <a href="./#install">Windows and Mac downloads ↗</a></footer>
 </main>
 <script>
 const el=id=>document.getElementById(id);
@@ -80,15 +80,15 @@ const write=(id,text)=>{el(id).textContent=text};
 const readings=[];
 const pages={
  dashboard:["Dashboard","Live CPU, RAM, disk, temperatures and processes require the desktop monitor."],
- apps:["App tools","Use Windows for process trees, app budgets, compatibility and launch predictions."],
+ apps:["App tools","Use the desktop app for process trees, app budgets, compatibility and launch predictions."],
  hub:["Device Hub","Use Windows for USB events, Wi-Fi signal, boot times and hardware health."],
- care:["System Care","Startup management, disk cleanup and battery wear require Windows."],
+ care:["System Care","Check battery wear on supported laptops in the desktop app. Registry controls require Windows."],
  modes:["Performance Modes","System power plans require Windows."],
- monitoring:["Monitoring","Windows adds system-wide monitoring and per-process readings."],
- analytics:["Analytics","The Windows dashboard keeps system history across sessions."],
- "ai-insights":["AI Insights","Model predictions and root cause analysis run on Windows. Browser checks use simple rules."],
- settings:["Settings","Manage desktop alerts and system preferences in Windows."],
- lab:["Intelligence Lab","Use Windows for historical simulations and model accuracy."],
+ monitoring:["Monitoring","The desktop app adds system-wide monitoring and per-process readings."],
+ analytics:["Analytics","The desktop dashboard keeps system history across sessions."],
+ "ai-insights":["AI Insights","Model predictions and root cause analysis run in the desktop app. Browser checks use simple rules."],
+ settings:["Settings","Manage desktop alerts and system preferences in the desktop app."],
+ lab:["Intelligence Lab","Use the desktop app for historical simulations and model accuracy."],
  diagnostics:["Diagnostics","Use Windows for crash logs and hardware diagnostics."]
 };
 const cards=document.querySelectorAll("article");
