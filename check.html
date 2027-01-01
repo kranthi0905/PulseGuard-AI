@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09131d">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Device check · PulseGuard AI</title>
+<style>
+*{box-sizing:border-box}
+body{background:#09131d;color:#edf7ff;margin:0;font:16px/1.6 system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:22px clamp(16px,4vw,44px) 60px}
+header,.row{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #2c4052;padding-bottom:20px;margin-bottom:34px}
+a{color:#89efd8;text-decoration:none}header a{color:white;font-weight:700;font-size:20px}
+img{vertical-align:middle;border-radius:10px;margin-right:10px}
+h1,h2,p{margin:0 0 12px}h1{font-size:clamp(32px,6vw,52px);line-height:1.12;letter-spacing:-.05em}h2{font-size:20px}
+p,details,footer{color:#afc5d6}small{color:#83efd3;font-weight:650;letter-spacing:.09em}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin:24px 0}
+article,details{padding:22px;background:#102030;border:1px solid #284154;border-radius:18px;overflow-wrap:anywhere}
+strong{display:block;font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;color:#83efd3;line-height:1.3;margin:8px 0}
+button{padding:11px 16px;background:#1c3449;color:#e6f7ff;border-radius:10px;border:1px solid #39556c;font:inherit;font-weight:600;cursor:pointer}
+button:disabled{opacity:.65}button:hover,#save{background:#83efd3;color:#0e292c}
+summary{cursor:pointer;color:#eef8ff}details p{margin:12px 0 0}
+#bars{height:64px;display:flex;align-items:end;gap:5px;border-bottom:1px solid #476072;margin:14px 0}
+#bars i{background:#64dfc7;border-radius:4px 4px 0 0;flex:0 1 28px}
+progress{width:100%;accent-color:#83efd3}footer{font-size:14px;margin-top:20px}
+</style>
+</head>
+<body><main>
+<header><a href="./"><img src="icon-192.png" width="36" height="36" alt="">PulseGuard AI</a><button id="install" hidden>Install app</button></header>
+<div class="row"><div><small>WEB EDITION · THIS DEVICE</small><h1>Device check</h1></div><button id="save">Save report ↓</button></div>
+<p>Live browser readings. Full CPU load, system RAM, temperatures and running apps require a native monitor.</p>
+<section>
+<article><h2>Connection</h2><strong id="latency" aria-live="polite">Checking…</strong>
+<p id="link">Testing access to this site.</p><div id="bars" aria-hidden="true"></div>
+<p id="history">Collecting readings…</p><button id="test">Check again</button></article>
+<article><h2>Battery</h2><strong id="level">Checking…</strong><progress id="charge" max="100" hidden></progress>
+<p id="power"></p><p id="advice"></p></article>
+<article><h2>Site storage</h2><strong id="disk">Checking…</strong><p id="quota"></p>
+<p>Estimated browser storage for this website origin. This excludes the rest of your device’s files.</p></article>
+<article><h2>Browser performance</h2><strong id="speed">Ready</strong><p id="cores"></p>
+<p>Run five calculation trials in a background worker. Lower times are faster. Compare results in the same browser.</p>
+<button id="run">Run benchmark</button><p id="result" role="status"></p></article>
+</section>
+<details open><summary>Install or use offline</summary>
+<p id="offline">Checking offline support…</p>
+<p>On iPhone or iPad, use Safari’s Share menu and choose Add to Home Screen. On Android or desktop, choose Install or Add to Home Screen if your browser offers it. You can also bookmark this page.</p>
+</details>
+<footer>Connection checks contact this site every 30 seconds while visible. Results stay in this tab unless you save a report. <a href="./#install">Windows desktop edition ↗</a></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const write=(id,text)=>{el(id).textContent=text};
+const readings=[];
+let checking=false;
+async function check(){
+  if(checking||document.hidden)return;
+  checking=true;el("test").disabled=true;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+  let ms=null;
+  try{
+    const start=performance.now();
+    const r=await fetch("./manifest.webmanifest?probe="+Date.now(),{cache:"no-store",signal:controller.signal});
+    if(r.ok&&(await r.json()).short_name==="PulseGuard")ms=Math.round(performance.now()-start);
+  }catch{}finally{clearTimeout(timer);checking=false;el("test").disabled=false}
+  readings.push(ms);if(readings.length>20)readings.shift();
+  const good=readings.filter(Number.isFinite),max=Math.max(1,...good);
+  write("latency",ms===null?"Unreachable":ms+" ms");
+  write("link",ms===null?"Could not reach this site. Check your connection and try again.":"Round trip to this site, including the response. Each bar represents a check.");
+  const bars=el("bars");bars.textContent="";
+  for(const n of readings){
+    const bar=document.createElement("i");bar.style.height=n===null?"8px":Math.max(4,n/max*60)+"px";
+    if(n===null)bar.style.background="#ffad76";
+    bar.title=n===null?"Failed":n+" ms";bars.appendChild(bar);
+  }
+  write("history",good.length+" of "+readings.length+" reached the site"+(good.length?" · "+Math.round(good.reduce((a,b)=>a+b,0)/good.length)+" ms average":""));
+}
+el("test").onclick=check;
+for(const event of ["online","offline","pageshow"])window.addEventListener(event,check);
+document.addEventListener("visibilitychange",check);setInterval(check,30000);
+async function battery(){
+  try{
+    const b=await navigator.getBattery();
+    function update(){
+      const percent=Math.round(b.level*100);
+      write("level",percent+"%");el("charge").hidden=false;el("charge").value=percent;
+      write("power",b.charging?"Charging or fully charged":"On battery");
+      write("advice",!b.charging&&percent<=20?"Connect power soon.":"Battery level is reported by your browser and may be approximate.");
+    }
+    update();b.addEventListener("levelchange",update);b.addEventListener("chargingchange",update);
+  }catch{write("level","Unavailable");write("power","Your browser does not share battery status. Check your device’s battery settings.")}
+}
+async function storage(){
+  try{
+    const s=await navigator.storage.estimate();
+    if(!Number.isFinite(s.usage)||!s.quota)throw Error();
+    write("disk",(s.usage/1048576).toFixed(2)+" MiB used");
+    write("quota","Storage allowance · "+(s.quota/1048576).toFixed(1)+" MiB");
+  }catch{write("disk","Unavailable");write("quota","Storage estimates are restricted in this browser.")}
+}
+write("cores",navigator.hardwareConcurrency?navigator.hardwareConcurrency+" logical processors reported by the browser":"Processor count unavailable");
+el("run").onclick=()=>{
+  let worker,url,timer;
+  function done(){
+    clearTimeout(timer);if(worker)worker.terminate();if(url)URL.revokeObjectURL(url);el("run").disabled=false;
+  }
+  function fail(){done();write("speed","Unavailable");write("result","The test could not finish in this browser.")}
+  try{
+    el("run").disabled=true;write("speed","Testing…");
+    const source="let sum=0,t=[];for(let j=0;j<6;j++){let start=performance.now();for(let i=0;i<2000000;i++)sum+=Math.sqrt(i+j);if(j)t.push(performance.now()-start)}postMessage([t.sort((a,b)=>a-b)[2],sum])";
+    url=URL.createObjectURL(new Blob([source],{type:"text/javascript"}));worker=new Worker(url);
+    worker.onmessage=e=>{done();write("speed",e.data[0]?e.data[0].toFixed(2)+" ms":"Below timer precision");write("result","Median time for two million square roots.")};
+    worker.onerror=fail;timer=setTimeout(fail,15000);
+  }catch{fail()}
+};
+el("save").onclick=()=>{
+  const data=["PulseGuard AI · browser report",new Date().toLocaleString(),...Array.from(document.querySelectorAll("article"),a=>Array.from(a.querySelectorAll("h2,strong,p"),n=>n.textContent).filter(Boolean).join("\n"))];
+  const a=document.createElement("a");a.download="PulseGuard-device-check.txt";
+  a.href=URL.createObjectURL(new Blob([data.join("\n\n")],{type:"text/plain;charset=utf-8"}));
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+window.addEventListener("beforeinstallprompt",event=>{
+  event.preventDefault();el("install").hidden=false;
+  el("install").onclick=async()=>{el("install").hidden=true;await event.prompt()};
+});
+async function offline(){
+  try{
+    await navigator.serviceWorker.register("./sw.js");
+    await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,15000))]);
+    write("offline","Ready for offline use. Network checks still require a connection.");
+  }catch{write("offline","Offline setup unavailable. Keep this link for online use.")}
+}
+battery();storage();offline();
+</script></body></html>
