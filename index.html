@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseGuard AI · Windows performance monitor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09131d;color:#ecf6fa;font:16px/1.6 system-ui,sans-serif}main,header,footer{max-width:1200px;margin:auto;padding:24px 5%}header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}header{border-bottom:1px solid #223543}a{color:#c3d6e5;text-decoration:none}a:hover{color:#83efd3}header b{font-size:20px}header svg{vertical-align:middle;margin-right:10px}section{padding:58px 0}.hero,#install{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}.hero{min-height:510px}h1,h2,h3,p{margin:0 0 18px}h1{font-size:clamp(44px,5vw,70px);line-height:1.05;letter-spacing:-.06em}h2{font-size:34px;line-height:1.18;letter-spacing:-.04em}em,small{color:#83efd3;font-style:normal}small{font-weight:650;font-size:12px;letter-spacing:.1em}p,li,footer{color:#a8bfd1}button,.btn{background:#193044;color:#dceefa;border:1px solid #375064;border-radius:10px;display:inline-block;font:inherit;font-weight:600;padding:10px 16px;cursor:pointer}.btn,button[aria-pressed=true]{background:#83efd3;color:#0e292c;border-color:#83efd3}.btn:hover{color:#09131d;background:#bef9e9}#demo,article{background:#101f2e;border:1px solid #284154;border-radius:20px;padding:24px}#demo{box-shadow:0 20px 100px #22d3bd15}#demo .row{gap:6px}button{padding:7px 11px;font-size:14px}strong{font-size:44px;letter-spacing:-.06em}#demo svg{width:100%;display:block;margin:10px 0;background:repeating-linear-gradient(0deg,#243747 0px,#243747 1px,transparent 1px,transparent 35px)}#demo p{font-size:14px;min-height:48px;margin:14px 0 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}article p{margin:0}h3{font-size:19px}#install,footer{border-top:1px solid #284154}ol{margin:0}li{margin-bottom:14px}.hint,footer{font-size:13px;margin-top:12px}@media(max-width:850px){.hero,.grid,#install{grid-template-columns:1fr}.hero{gap:24px}section{padding:36px 0}header{gap:10px}#demo{padding:18px}}
+</style></head>
+<body><header><b><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#16374a"/><path d="M4 21H12L17 8L23 32L28 17L31 21H36" fill="none" stroke="#83efd3" stroke-width="3"/></svg>PulseGuard AI</b><nav><a href="#features">Features</a><a href="#demo">Demo</a><a href="#install">Install</a></nav></header>
+<main><section class="hero"><div><small>FREE FOR WINDOWS · 64-BIT</small>
+<h1>Find out what’s <em>slowing you down.</em></h1>
+<p>See which apps use the most memory, spot unusual activity and check your laptop before a call. PulseGuard runs on your own PC.</p>
+<a class="btn" href="#install">Get PulseGuard ↓</a> &nbsp; <a href="#demo">Try the demo ↗</a></div>
+<div id="demo"><div class="row"><small>INTERACTIVE DEMO</small><span>Sample data</span></div>
+<div class="row"><strong id="metric">84%</strong><span id="desc">RAM usage</span></div>
+<svg role="img" aria-label="Sample usage over time" viewBox="0 0 400 148"><defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#71e7c9" stop-opacity=".33"/><stop offset="1" stop-color="#71e7c9" stop-opacity="0"/></linearGradient></defs><path id="area" fill="url(#fill)"/><polyline id="graph" fill="none" stroke="#83efd3" stroke-linejoin="round" stroke-width="3"/></svg>
+<div class="row"><button>CPU</button><button>RAM</button><button>Disk</button><button>Wi-Fi</button></div><p aria-live="polite" id="note"></p></div></section>
+<section id="features"><small>ON YOUR PC</small><h2>From a warning to a next step</h2>
+<div class="grid"><article><h3>Set app budgets</h3><p>Group related processes and receive a warning when an app approaches its memory budget.</p></article>
+<article><h3>Trace slowdowns</h3><p>Compare current resource use with recent history. Review possible causes and save a troubleshooting report.</p></article>
+<article><h3>Prepare for calls</h3><p>Check available memory, power and network stability before joining an interview or class.</p></article></div></section>
+<section id="install"><div><small>VERSION 1.0.0 · WINDOWS X64</small><h2>Install PulseGuard AI</h2>
+<a class="btn" href="https://github.com/kranthi0905/PulseGuard-AI/releases/latest/download/PulseGuard-AI-Setup.exe">Download Windows setup ↓</a>
+<p class="hint">Unsigned student project. Windows may show a publisher warning. <a href="https://github.com/kranthi0905/PulseGuard-AI/releases/latest">Review release details ↗</a></p></div>
+<ol><li>Download and verify the installer. You don’t need to install Python or Node.js.</li><li>Open PulseGuard AI from the Start menu. The dashboard opens automatically in your browser.</li><li>Minimize the launcher during monitoring. Select Stop and exit when you’re done.</li></ol></section>
+<p class="hint">The demo uses illustrative data only. The desktop app stores history locally. Optional online AI and notifications may send information to services you configure. Sensor support varies by device.</p>
+</main><footer>PulseGuard AI <a href="https://github.com/kranthi0905/PulseGuard-AI">View project on GitHub ↗</a></footer>
+<script>
+const samples=[
+[[12,21,18,26,46,38,22,20,41,60,38,32,19,24,32,29,24],"CPU usage","CPU load has settled after a brief spike. Check the process tree if it rises again."],
+[[36,45,41,45,61,55,53,70,62,77,79,69,74,85,82,87,84],"RAM usage","Memory use is climbing. Review the largest apps and save work before closing unused windows."],
+[[57,57,57,58,58,58,59,59,60,60,60,60,61,61,61,61,61],"Disk usage","39% of storage is free. The cleanup advisor can help you review older files."],
+[[88,96,90,86,70,51,56,71,62,56,62,77,82,89,92,94,96],"Wi-Fi signal","Signal recovered after a dip. Check gateway latency before your next video call."]];
+const buttons=document.querySelectorAll("#demo button");
+function show(i){
+ const [data,title,note]=samples[i], pts=data.map((v,j)=>[j*25,145-1.4*v].join(",")).join(" ");
+ document.querySelector("#graph").setAttribute("points",pts);
+ document.querySelector("#area").setAttribute("d","M0 148 L"+pts+" L400 148 Z");
+ document.querySelector("#metric").textContent=data.at(-1)+"%";
+ document.querySelector("#desc").textContent=title;
+ document.querySelector("#note").textContent=note;
+ buttons.forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i));show(1);
+</script></body></html>
