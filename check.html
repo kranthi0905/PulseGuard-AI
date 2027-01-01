@@ -50,12 +50,13 @@ select,input{font:inherit;max-width:100%;background:#09131d;color:white;padding:
 </head>
 <body><aside><nav id="menu" aria-label="Sections"></nav></aside><main>
 <header><a href="./"><img src="icon-192.png" width="36" height="36" alt="">PulseGuard AI</a><button id="pulseOpen" aria-controls="pulseBox" aria-expanded="false">✧ Pulse AI</button><button id="install" hidden>Install app</button></header>
+<div id="webUpdate" role="status" hidden>New version available. <button onclick="location.reload()">Refresh app</button></div>
 <div id="pulseBox" hidden>
 <form class="row" id="pulseForm"><input required maxlength="500" aria-label="Ask Pulse AI" placeholder="Check my connection or battery…"><button id="pulseSpeak" type="button">🎙 Speak</button><button>Send</button></form>
 <p id="pulseAnswer" role="status">Try “check my connection”, “show my battery” or “run benchmark”.</p>
 <p>Voice runs browser commands automatically. Your browser may send audio to its speech service. System changes and global shortcuts require the desktop app.</p></div>
 <div class="row"><div><small>THIS DEVICE · BROWSER</small><h1 id="title">Dashboard</h1></div><button id="save">Save report ↓</button></div>
-<div id="desktop"><div class="row"><a href="pulseguard-ai://dashboard">Open full Windows dashboard ↗</a><a href="https://github.com/kranthi0905/PulseGuard-AI/releases/latest/download/PulseGuard-AI-Setup-1.2.exe">Download Windows 1.2 ↓</a></div>
+<div id="desktop"><div class="row"><a href="pulseguard-ai://dashboard">Open full Windows dashboard ↗</a><a href="https://github.com/kranthi0905/PulseGuard-AI/releases/latest/download/PulseGuard-AI-Setup-1.3.exe">Download Windows 1.3 ↓</a></div>
 <p id="native"></p><p><a href="./#mac">Download for Mac · Apple Silicon or Intel ↓</a></p><p>With the desktop monitor running, press Ctrl + Shift + Space for Pulse AI. Change the shortcut in the launcher.</p></div>
 <section>
 <article data-pages="dashboard apps hub monitoring"><h2>Device overview</h2><strong id="threads"></strong><p id="memory"></p><p id="screenInfo"></p><p>Browser estimates exclude live system load.</p></article>
@@ -218,7 +219,13 @@ window.addEventListener("beforeinstallprompt",event=>{
 });
 async function offline(){
   try{
-    await navigator.serviceWorker.register("./sw.js");
+    let controlled=Boolean(navigator.serviceWorker.controller);
+    const worker=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if(controlled)el("webUpdate").hidden=false;
+      controlled=true;
+    });
+    setInterval(()=>worker.update().catch(()=>{}),3600000);
     await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,15000))]);
     write("offline","Ready for offline use. Network checks still require a connection.");
   }catch{write("offline","Offline setup unavailable. Keep this link for online use.")}
