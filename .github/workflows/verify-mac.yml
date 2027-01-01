@@ -1,0 +1,121 @@
+name: Verify released Mac desktop apps
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/verify-mac.yml]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check release integrity and copy application from disk image
+        run: |
+          image="PulseGuard-AI-$(uname -m).dmg"
+          curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.0.0/$image" -o "$image"
+          case "$(uname -m)" in
+            arm64) digest=9b30cf68ce54eb8317a18da12532b02415c14a00d9c4b4958b4c42ca6236fd52 ;;
+            x86_64) digest=de86413dd048b4808fc95bf22f56978be536c3ba52f5ce47782381cf87d25f63 ;;
+          esac
+          echo "$digest  $image" | shasum -a 256 -c -
+          hdiutil attach "$image" -readonly -nobrowse -mountpoint "$RUNNER_TEMP/mounted"
+          ditto "$RUNNER_TEMP/mounted/PulseGuard AI.app" "$RUNNER_TEMP/PulseGuard AI.app"
+          hdiutil detach "$RUNNER_TEMP/mounted"
+          codesign --verify --deep --strict "$RUNNER_TEMP/PulseGuard AI.app"
+      - name: Verify launcher controls in Tk
+        run: |
+          unzip -q PulseGuard-Mac-Build.zip
+          cd PulseGuard-Mac
+          python - <<'PY'
+          import launcher, tkinter as tk, threading
+          from types import SimpleNamespace
+          from unittest.mock import patch
+          server = SimpleNamespace(started=True, should_exit=False)
+          done = threading.Event()
+          def serve(sock, ready, failed):
+              ready.append(server)
+              done.wait(10)
+          def check(root):
+              root.update()
+              buttons = {b['text']: b for b in root.winfo_children() if isinstance(b, tk.Button)}
+              assert root.winfo_viewable()
+              assert set(buttons) == {'Open dashboard', 'Stop and exit'}
+              for b in buttons.values():
+                  assert b.winfo_ismapped() and b.winfo_y()+b.winfo_height() <= root.winfo_height()
+              buttons['Open dashboard'].invoke()
+              assert browser.call_count == 2
+              browser.assert_called_with('http://127.0.0.1:5173')
+              buttons['Stop and exit'].invoke()
+              done.set()
+          with patch.object(launcher, 'serve', serve), patch.object(tk.Tk, 'mainloop', check), patch.object(launcher.webbrowser, 'open') as browser:
+              launcher.main()
+              assert server.should_exit
+          PY
+      - name: Start released GUI and check its visible window
+        run: |
+          cat > "$RUNNER_TEMP/window.swift" <<'SWIFT'
+          import AppKit
+          let apps = NSWorkspace.shared.runningApplications.filter { $0.bundleIdentifier == "io.github.kranthi0905.pulseguard" }
+          guard let app = apps.first else { exit(2) }
+          if CommandLine.arguments.contains("quit") {
+              exit(app.terminate() ? 0 : 3)
+          }
+          let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as! [[String:Any]]
+          for w in windows where w["kCGWindowOwnerPID"] as? Int32 == app.processIdentifier {
+              if let b = w["kCGWindowBounds"] as? [String:Any], (b["Width"] as? Double ?? 0) >= 400, (b["Height"] as? Double ?? 0) >= 200 {
+                  print("PulseGuard launcher visible", b)
+                  exit(0)
+              }
+          }
+          exit(4)
+          SWIFT
+          swiftc "$RUNNER_TEMP/window.swift" -o "$RUNNER_TEMP/window"
+          open "$RUNNER_TEMP/PulseGuard AI.app"
+          curl --retry 35 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:5173/health
+          "$RUNNER_TEMP/window"
+      - name: Render dashboard, App tools and Device Hub against real monitor
+        run: |
+          python -m pip install -q playwright
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import re
+          with sync_playwright() as p:
+              browser = p.chromium.launch(channel='chrome')
+              page = browser.new_page(viewport={'width':1440,'height':960})
+              errors = []
+              page.on('pageerror', lambda e: errors.append(str(e)))
+              for path in ['/', '/apps', '/hub']:
+                  page.goto('http://127.0.0.1:5173'+path)
+                  page.wait_for_function("document.body.innerText.length > 200")
+                  page.wait_for_timeout(3000)
+                  body = page.locator('body').inner_text()
+                  assert 'Unable to load system metrics' not in body
+                  assert 'Page unavailable' not in body
+                  assert 'Device Hub' in body and 'App tools' in body
+                  if path == '/':
+                      assert re.search(r'\d\s*%', body)
+                  print(path, 'rendered', len(body), 'characters')
+              assert not errors, errors
+              browser.close()
+          PY
+      - name: Quit and verify monitor stopped
+        if: always()
+        run: |
+          "$RUNNER_TEMP/window" quit
+          for i in {1..15}; do
+            if ! curl -sf http://127.0.0.1:5173/health; then exit 0; fi
+            sleep 1
+          done
+          exit 1
